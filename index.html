@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>영어 8품사 마스터 가이드</title>
+    <!-- Tailwind CSS 로드 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter 및 Noto Sans KR 로드 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome 아이콘 로드 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans KR"', 'Inter', 'sans-serif'],
+                        en: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 커스텀 애니메이션 및 스크롤바 스타일 */
+        body {
+            background-color: #f8fafc;
+            color: #1e293b;
+            overflow-x: hidden;
+        }
+        .card-hover {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px -8px rgba(0, 0, 0, 0.12);
+        }
+        .word-chip {
+            transition: all 0.2s ease;
+        }
+        .word-chip:hover, .word-chip.active {
+            transform: scale(1.06);
+        }
+        /* 모달 페이드인 애니메이션 */
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .modal-animate {
+            animation: modalFadeIn 0.2s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+    <!-- 1. 상단 헤더 영역 -->
+    <header class="bg-gradient-to-r from-indigo-600 via-blue-600 to-violet-600 text-white shadow-lg">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="text-center md:text-left">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-xs sm:text-sm font-medium mb-3 backdrop-blur-sm">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                    <span>English Grammar Essentials</span>
+                </div>
+                <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight mb-2">
+                    영어 8품사 마스터 가이드
+                </h1>
+                <p class="text-blue-100 text-sm sm:text-base max-w-xl leading-relaxed">
+                    영어 문장을 구성하는 8가지 핵심 품사의 역할과 쓰임을 한눈에 정리하고, 실전 문장 분석과 퀴즈로 완벽하게 익혀보세요.
+                </p>
+            </div>
+            
+            <!-- 미니 퀴즈 오픈 버튼 -->
+            <div class="flex-shrink-0">
+                <button onclick="openQuizModal()" class="group relative inline-flex items-center gap-3 px-6 py-3.5 bg-white text-indigo-700 font-bold rounded-2xl shadow-md hover:bg-indigo-50 transition-all active:scale-95">
+                    <span class="flex items-center justify-center w-8 h-8 rounded-xl bg-indigo-100 text-indigo-600 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-puzzle-piece"></i>
+                    </span>
+                    <div class="text-left">
+                        <div class="text-xs text-indigo-400 font-semibold">실력 점검하기</div>
+                        <div class="text-sm sm:text-base">8품사 미니 퀴즈 (5문제)</div>
+                    </div>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 메인 컨테이너 -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 space-y-12">
+
+        <!-- 2. 역할별 그룹 필터링 탭 -->
+        <section aria-label="품사 그룹 필터">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                <h2 class="text-lg sm:text-xl font-bold text-slate-800 flex items-center gap-2">
+                    <i class="fa-solid fa-layer-group text-indigo-600"></i>
+                    역할별 8품사 한눈에 보기
+                </h2>
+                <span class="text-xs sm:text-sm text-slate-500">카드를 클릭하면 상세 설명과 헷갈리는 포인트를 볼 수 있어요!</span>
+            </div>
+
+            <!-- 필터 버튼 그룹 -->
+            <div id="filter-tabs" class="flex flex-wrap gap-2">
+                <button onclick="filterCards('all')" data-group="all" class="filter-btn active px-4 py-2 rounded-xl text-sm font-bold bg-slate-800 text-white shadow-sm transition-all">
+                    전체 보기 (8)
+                </button>
+                <button onclick="filterCards('skeleton')" data-group="skeleton" class="filter-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-all">
+                    🦴 문장의 뼈대 (3)
+                </button>
+                <button onclick="filterCards('modifier')" data-group="modifier" class="filter-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-all">
+                    🎨 꾸며주는 말 (2)
+                </button>
+                <button onclick="filterCards('connector')" data-group="connector" class="filter-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-all">
+                    🔗 이어주는 접착제 (2)
+                </button>
+                <button onclick="filterCards('independent')" data-group="independent" class="filter-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-all">
+                    💬 독립적 표현 (1)
+                </button>
+            </div>
+        </section>
+
+        <!-- 3. 8품사 카드 그리드 -->
+        <section aria-label="8품사 카드 목록">
+            <div id="pos-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <!-- 자바스크립트로 동적 렌더링됨 -->
+            </div>
+        </section>
+
+        <!-- 4. 실전 예문 분석기 (Sentence Breakdown) -->
+        <section class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200/80">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-100">
+                <div>
+                    <div class="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-lg mb-2">
+                        <i class="fa-solid fa-magnifying-glass-chart"></i>
+                        <span>INTERACTIVE SENTENCE ANALYZER</span>
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-800">실전 예문 품사 분석기</h2>
+                    <p class="text-sm text-slate-500 mt-1">문장의 각 단어를 클릭하거나 마우스를 올려 어떤 품사인지 확인해보세요.</p>
+                </div>
+
+                <!-- 예문 선택 버튼 -->
+                <div class="flex flex-wrap gap-2" id="sentence-selector">
+                    <!-- JS로 렌더링 -->
+                </div>
+            </div>
+
+            <!-- 문장 단어 칩 표시 영역 -->
+            <div class="my-8 p-6 bg-slate-50 rounded-2xl border border-slate-200/60">
+                <div id="sentence-words" class="flex flex-wrap items-center gap-2.5 sm:gap-3 justify-center py-2">
+                    <!-- JS로 렌더링 -->
+                </div>
+                <p id="sentence-translation" class="text-center text-sm sm:text-base text-slate-500 mt-5 font-medium">
+                    <!-- 한국어 해석 -->
+                </p>
+            </div>
+
+            <!-- 선택된 단어 상세 분석 카드 -->
+            <div id="word-inspector" class="rounded-2xl p-5 bg-indigo-50/60 border border-indigo-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 transition-all">
+                <div class="flex items-center gap-4">
+                    <div id="inspector-badge" class="px-3.5 py-2 rounded-xl font-bold text-sm bg-indigo-600 text-white shadow-sm">
+                        단어 선택
+                    </div>
+                    <div>
+                        <h3 id="inspector-word" class="text-lg font-extrabold text-slate-800 font-en">위 문장의 단어를 눌러보세요!</h3>
+                        <p id="inspector-desc" class="text-sm text-slate-600 mt-0.5">각 단어가 문장 속에서 어떤 품사로 쓰였는지 자세히 알려드립니다.</p>
+                    </div>
+                </div>
+                <button id="inspector-detail-btn" class="hidden px-4 py-2 rounded-xl bg-white text-indigo-600 text-xs sm:text-sm font-bold border border-indigo-200 hover:bg-indigo-50 transition-colors shrink-0">
+                    이 품사 자세히 보기 <i class="fa-solid fa-arrow-right ml-1"></i>
+                </button>
+            </div>
+
+            <!-- 품사 컬러 범례 -->
+            <div class="mt-6 pt-5 border-t border-slate-100 flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-xs">
+                <span class="text-slate-400 font-semibold mr-1">품사 컬러 범례:</span>
+                <span class="px-2.5 py-1 rounded-md bg-blue-100 text-blue-800 font-semibold">명사</span>
+                <span class="px-2.5 py-1 rounded-md bg-sky-100 text-sky-800 font-semibold">대명사</span>
+                <span class="px-2.5 py-1 rounded-md bg-rose-100 text-rose-800 font-semibold">동사</span>
+                <span class="px-2.5 py-1 rounded-md bg-amber-100 text-amber-800 font-semibold">형용사</span>
+                <span class="px-2.5 py-1 rounded-md bg-emerald-100 text-emerald-800 font-semibold">부사</span>
+                <span class="px-2.5 py-1 rounded-md bg-purple-100 text-purple-800 font-semibold">전치사</span>
+                <span class="px-2.5 py-1 rounded-md bg-indigo-100 text-indigo-800 font-semibold">접속사</span>
+                <span class="px-2.5 py-1 rounded-md bg-pink-100 text-pink-800 font-semibold">감탄사</span>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 푸터 -->
+    <footer class="bg-slate-900 text-slate-400 py-6 text-center text-xs sm:text-sm mt-12">
+        <div class="max-w-6xl mx-auto px-4">
+            <p>영어 8품사 마스터 가이드 &bull; 기초 문법부터 실전 분석까지 한눈에 학습하세요.</p>
+        </div>
+    </footer>
+
+    <!-- 품사 상세 모달 -->
+    <div id="detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm" onclick="closeDetailModal(event)">
+        <div class="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl modal-animate" onclick="event.stopPropagation()">
+            <!-- 모달 헤더 -->
+            <div id="modal-header-bg" class="p-6 text-white rounded-t-3xl flex items-start justify-between">
+                <div>
+                    <span id="modal-group-badge" class="inline-block px-2.5 py-0.5 rounded-full bg-white/20 text-xs font-semibold mb-2">
+                        문장의 뼈대
+                    </span>
+                    <div class="flex items-baseline gap-2.5">
+                        <h3 id="modal-title" class="text-2xl sm:text-3xl font-extrabold">1. 명사</h3>
+                        <span id="modal-en-title" class="text-lg font-en font-semibold opacity-90">Noun</span>
+                    </div>
+                </div>
+                <button onclick="closeDetailModal()" class="w-9 h-9 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white transition-colors">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- 모달 바디 -->
+            <div class="p-6 space-y-5">
+                <div>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">핵심 정의 및 역할</h4>
+                    <p id="modal-definition" class="text-slate-700 text-sm sm:text-base leading-relaxed font-medium"></p>
+                </div>
+
+                <div class="bg-slate-50 rounded-2xl p-4 border border-slate-100">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">대표 예문</h4>
+                    <ul id="modal-examples" class="space-y-2.5 text-sm">
+                        <!-- JS 렌더링 -->
+                    </ul>
+                </div>
+
+                <div class="bg-amber-50/80 rounded-2xl p-4 border border-amber-200/70">
+                    <h4 class="text-xs font-bold text-amber-800 flex items-center gap-1.5 mb-1.5">
+                        <i class="fa-solid fa-lightbulb text-amber-500"></i>
+                        <span>꼭 알아둘 헷갈리는 포인트!</span>
+                    </h4>
+                    <p id="modal-tip" class="text-amber-900/90 text-xs sm:text-sm leading-relaxed"></p>
+                </div>
+
+                <div>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">자주 쓰이는 핵심 단어</h4>
+                    <div id="modal-keywords" class="flex flex-wrap gap-1.5">
+                        <!-- JS 렌더링 -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="px-6 py-4 bg-slate-50 rounded-b-3xl border-t border-slate-100 flex justify-end">
+                <button onclick="closeDetailModal()" class="px-5 py-2.5 rounded-xl bg-slate-800 text-white text-sm font-bold hover:bg-slate-700 transition-colors">
+                    확인 완료
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 미니 퀴즈 모달 -->
+    <div id="quiz-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm" onclick="closeQuizModal(event)">
+        <div class="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl modal-animate" onclick="event.stopPropagation()">
+            <!-- 퀴즈 헤더 -->
+            <div class="bg-gradient-to-r from-indigo-600 to-blue-600 p-5 sm:p-6 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-puzzle-piece text-xl"></i>
+                    <h3 class="text-lg sm:text-xl font-extrabold">8품사 실전 미니 퀴즈</h3>
+                </div>
+                <button onclick="closeQuizModal()" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center transition-colors">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- 퀴즈 진행 영역 -->
+            <div id="quiz-body" class="p-6">
+                <!-- 진행바 -->
+                <div class="flex items-center justify-between text-xs font-bold text-slate-500 mb-2">
+                    <span id="quiz-progress-text">문제 1 / 5</span>
+                    <span id="quiz-score-text" class="text-indigo-600">현재 점수: 0점</span>
+                </div>
+                <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mb-6">
+                    <div id="quiz-progress-bar" class="h-full bg-indigo-600 transition-all duration-300" style="width: 20%;"></div>
+                </div>
+
+                <!-- 문제 질문 -->
+                <div class="mb-6">
+                    <p id="quiz-question" class="text-base sm:text-lg font-bold text-slate-800 leading-snug mb-3"></p>
+                    <div id="quiz-sentence-box" class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 text-center font-en text-base sm:text-lg font-semibold text-slate-700">
+                    </div>
+                </div>
+
+                <!-- 선택지 버튼 -->
+                <div id="quiz-options" class="grid grid-cols-2 gap-2.5 mb-5">
+                    <!-- JS 렌더링 -->
+                </div>
+
+                <!-- 해설 피드백 영역 -->
+                <div id="quiz-feedback" class="hidden rounded-2xl p-4 text-sm mb-5">
+                    <p id="quiz-feedback-title" class="font-bold mb-1"></p>
+                    <p id="quiz-feedback-desc" class="text-xs sm:text-sm leading-relaxed"></p>
+                </div>
+
+                <!-- 다음 버튼 -->
+                <div class="flex justify-end">
+                    <button id="quiz-next-btn" onclick="nextQuizQuestion()" class="hidden px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700 transition-colors">
+                        다음 문제 <i class="fa-solid fa-arrow-right ml-1"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 퀴즈 결과 화면 -->
+            <div id="quiz-result" class="hidden p-8 text-center">
+                <div class="w-16 h-16 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center text-3xl mx-auto mb-4">
+                    <i class="fa-solid fa-trophy"></i>
+                </div>
+                <h4 class="text-2xl font-extrabold text-slate-800 mb-2">퀴즈 완료!</h4>
+                <p id="quiz-final-score" class="text-lg font-bold text-indigo-600 mb-2">5문제 중 5문제 정답!</p>
+                <p id="quiz-final-msg" class="text-sm text-slate-500 mb-6">완벽합니다! 영어 8품사의 개념을 정확히 이해하고 계시네요.</p>
+                <div class="flex justify-center gap-3">
+                    <button onclick="resetQuiz()" class="px-5 py-2.5 rounded-xl bg-indigo-50 text-indigo-700 text-sm font-bold hover:bg-indigo-100 transition-colors">
+                        다시 풀기
+                    </button>
+                    <button onclick="closeQuizModal()" class="px-5 py-2.5 rounded-xl bg-slate-800 text-white text-sm font-bold hover:bg-slate-700 transition-colors">
+                        학습 계속하기
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 1. 8품사 마스터 데이터 정의
+        const posData = [
+            {
+                id: 'noun',
+                num: 1,
+                name: '명사',
+                enName: 'Noun',
+                group: 'skeleton',
+                groupLabel: '🦴 문장의 뼈대',
+                colorTheme: {
+                    badge: 'bg-blue-100 text-blue-800',
+                    border: 'border-blue-200 hover:border-blue-400',
+                    header: 'bg-gradient-to-r from-blue-600 to-blue-500',
+                    highlight: 'bg-blue-100 text-blue-900 px-1.5 py-0.5 rounded font-bold'
+                },
+                summary: '사람, 사물, 장소, 추상적 개념의 이름을 나타내는 말',
+                shortExample: 'The <span class="bg-blue-100 text-blue-900 px-1.5 py-0.5 rounded font-bold">apple</span> is on the <span class="bg-blue-100 text-blue-900 px-1.5 py-0.5 rounded font-bold">desk</span>.',
+                keywords: ['apple', 'Seoul', 'student', 'love', 'time', 'music'],
+                definition: '세상에 존재하는 모든 것(사람, 동물, 사물, 장소)과 눈에 보이지 않는 생각이나 감정(사랑, 행복, 시간)의 이름을 부르는 말입니다. 문장에서 주어, 목적어, 보어라는 핵심 자리를 차지합니다.',
+                examples: [
+                    { en: 'My <b>dream</b> is to travel around the <b>world</b>.', ko: '나의 <b>꿈</b>은 전 <b>세계</b>를 여행하는 것이다.' },
+                    { en: '<b>Happiness</b> comes from small things.', ko: '<b>행복</b>은 작은 것들에서 온다.' }
+                ],
+                tip: '영어 명사는 셀 수 있는 명사(가산명사: book, apple)와 셀 수 없는 명사(불가산명사: water, money, love)로 나뉩니다. 셀 수 있는 단수 명사 앞에는 보통 a/an이나 the가 붙습니다.'
+            },
+            {
+                id: 'pronoun',
+                num: 2,
+                name: '대명사',
+                enName: 'Pronoun',
+                group: 'skeleton',
+                groupLabel: '🦴 문장의 뼈대',
+                colorTheme: {
+                    badge: 'bg-sky-100 text-sky-800',
+                    border: 'border-sky-200 hover:border-sky-400',
+                    header: 'bg-gradient-to-r from-sky-600 to-cyan-500',
+                    highlight: 'bg-sky-100 text-sky-900 px-1.5 py-0.5 rounded font-bold'
+                },
+                summary: '앞에 나온 명사의 반복을 피하기 위해 대신 가리키는 말',
+                shortExample: '<span class="bg-sky-100 text-sky-900 px-1.5 py-0.5 rounded font-bold">She</span> likes <span class="bg-sky-100 text-sky-900 px-1.5 py-0.5 rounded font-bold">it</span> very much.',
+                keywords: ['I', 'you', 'he', 'she', 'it', 'they', 'this', 'someone'],
+                definition: '명사를 대신하여 쓰이는 말입니다. 같은 명사를 계속 반복하면 문장이 지루해지므로 대명사로 간단히 받아줍니다. 명사와 마찬가지로 주어, 목적어, 보어 역할을 합니다.',
+                examples: [
+                    { en: 'Tom is kind. <b>He</b> always helps <b>me</b>.', ko: 'Tom은 친절하다. <b>그는</b> 항상 <b>나를</b> 돕는다.' },
+                    { en: '<b>This</b> is my favorite song.', ko: '<b>이것</b>은 내가 가장 좋아하는 노래다.' }
+                ],
+                tip: '인칭대명사는 문장 속 위치(주어 자리 vs 목적어 자리)에 따라 모양이 변합니다. (예: I → my → me / They → their → them)'
+            },
+            {
+                id: 'verb',
+                num: 3,
+                name: '동사',
+                enName: 'Verb',
+                group: 'skeleton',
+                groupLabel: '🦴 문장의 뼈대',
+                colorTheme: {
+                    badge: 'bg-rose-100 text-rose-800',
+                    border: 'border-rose-200 hover:border-rose-400',
+                    header: 'bg-gradient-to-r from-rose-600 to-pink-500',
+                    highlight: 'bg-rose-100 text-rose-900 px-1.5 py-0.5 rounded font-bold'
+                },
+                summary: '주어의 구체적인 동작이나 상태를 서술하는 핵심 말',
+                shortExample: 'Birds <span class="bg-rose-100 text-rose-900 px-1.5 py-0.5 rounded font-bold">fly</span> and flowers <span class="bg-rose-100 text-rose-900 px-1.5 py-0.5 rounded font-bold">are</span> pretty.',
+                keywords: ['run', 'eat', 'study', 'is', 'have', 'like', 'go'],
+                definition: '문장의 주인이 무엇을 하는지(동작) 또는 어떠한지(상태)를 설명하는 문장의 심장입니다. 영어 문장에는 반드시 최소 1개의 동사가 있어야 문장이 성립합니다.',
+                examples: [
+                    { en: 'We <b>study</b> English every day.', ko: '우리는 매일 영어를 <b>공부한다</b>. (동작)' },
+                    { en: 'She <b>is</b> a brilliant scientist.', ko: '그녀는 뛰어난 과학자<b>이다</b>. (상태)' }
+                ],
+                tip: '동사는 크게 상태나 존재를 나타내는 "be동사(am, are, is)", 구체적 동작을 나타내는 "일반동사(run, eat)", 동사를 도와주는 "조동사(can, will, must)"로 나뉩니다.'
+            },
+            {
+                id: 'adjective',
+                num: 4,
+                name: '형용사',
+                enName: 'Adjective',
+                group: 'modifier',
+                groupLabel: '🎨 꾸며주는 말',
+                colorTheme: {
+                    badge: 'bg-amber-100 text-amber-800',
+                    border: 'border-amber-200 hover:border-amber-400',
+                    header: 'bg-gradient-to-r from-amber-500 to-orange-500',
+                    highlight: 'bg-amber-100 text-amber-900 px-1.5 py-0.5 rounded font-bold'
+                },
+                summary: '명사의 성질, 상태, 모양, 수량 등을 꾸며주는 말',
+                shortExample: 'A <span class="bg-amber-100 text-amber-900 px-1.5 py-0.5 rounded font-bold">cute</span> puppy is <span class="bg-amber-100 text-amber-900 px-1.5 py-0.5 rounded font-bold">happy</span>.',
+                keywords: ['pretty', 'big', 'happy', 'blue', 'smart', 'many'],
+                definition: '오직 "명사"만을 꾸며주거나(수식), 주어/목적어의 상태를 보충 설명(보어)하는 품사입니다. 우리말로 해석할 때 주로 "~한, ~의"로 끝납니다.',
+                examples: [
+                    { en: 'She bought a <b>beautiful</b> dress.', ko: '그녀는 <b>아름다운</b> 드레스를 샀다. (명사 수식)' },
+                    { en: 'The movie was <b>exciting</b>.', ko: '그 영화는 <b>흥미진진했다</b>. (주어 상태 설명)' }
+                ],
+                tip: '형용사는 명사 앞에서 꾸며주는 것이 기본이지만, something, anything처럼 -thing으로 끝나는 대명사는 뒤에서 꾸며줍니다! (예: something cold 차가운 것)'
+            },
+            {
+                id: 'adverb',
+                num: 5,
+                name: '부사',
+                enName: 'Adverb',
+                group: 'modifier',
+                groupLabel: '🎨 꾸며주는 말',
+                colorTheme: {
+                    badge: 'bg-emerald-100 text-emerald-800',
+                    border: 'border-emerald-200 hover:border-emerald-400',
+                    header: 'bg-gradient-to-r from-emerald-600 to-teal-500',
+                    highlight: 'bg-emerald-100 text-emerald-900 px-1.5 py-0.5 rounded font-bold'
+                },
+                summary: '명사를 제외한 동사, 형용사, 다른 부사, 문장 전체를 수식',
+                shortExample: 'He runs <span class="bg-emerald-100 text-emerald-900 px-1.5 py-0.5 rounded font-bold">very</span> <span class="bg-emerald-100 text-emerald-900 px-1.5 py-0.5 rounded font-bold">fast</span>.',
+                keywords: ['very', 'fast', 'always', 'yesterday', 'here', 'happily'],
+                definition: '시간, 장소, 방법, 정도, 빈도 등을 나타내어 문장의 의미를 훨씬 풍부하게 만드는 조연입니다. 명사 빼고 다(동사, 형용사, 부사, 문장 전체) 꾸며줍니다.',
+                examples: [
+                    { en: 'It is <b>very</b> cold today.', ko: '오늘은 <b>매우</b> 춥다. (형용사 cold 수식)' },
+                    { en: '<b>Luckily</b>, nobody was hurt.', ko: '<b>다행히도</b>, 아무도 다치지 않았다. (문장 전체 수식)' }
+                ],
+                tip: '형용사 + ly 형태(quickly, happily)가 많지만, fast(빠른/빨리), hard(열심히 하는/열심히)처럼 형용사와 부사 모양이 똑같은 단어도 주의해야 합니다!'
+            },
+            {
+                id: 'preposition',
+                num: 6,
+                name: '전치사',
+                enName: 'Preposition',
+                group: 'connector',
+                groupLabel: '🔗 이어주는 접착제',
+                colorTheme: {
+                    badge: 'bg-purple-100 text-purple-800',
+                    border: 'border-purple-200 hover:border-purple-400',
+                    header: 'bg-gradient-to-r from-purple-600 to-violet-500',
+                    highlight: 'bg-purple-100 text-purple-900 px-1.5 py-0.5 rounded font-bold'
+                },
+                summary: '명사 앞에 놓여 시간·장소·방향·수단 등의 관계를 표시',
+                shortExample: 'The cat is <span class="bg-purple-100 text-purple-900 px-1.5 py-0.5 rounded font-bold">under</span> the table <span class="bg-purple-100 text-purple-900 px-1.5 py-0.5 rounded font-bold">in</span> the room.',
+                keywords: ['in', 'on', 'at', 'for', 'with', 'under', 'to'],
+                definition: '앞 전(前), 둘 치(置)를 써서 "명사 앞에 두는 말"이라는 뜻입니다. 명사(또는 대명사)와 결합하여 시간, 장소, 방향, 이유 등의 의미를 만들어냅니다.',
+                examples: [
+                    { en: 'We will meet <b>at</b> 3 o’clock <b>in</b> Seoul.', ko: '우리는 서울<b>에서</b> 3시<b>에</b> 만날 것이다.' },
+                    { en: 'Thank you <b>for</b> your help.', ko: '당신의 도움<b>에</b> 감사드립니다.' }
+                ],
+                tip: '전치사 뒤에는 반드시 명사(구)나 동명사(-ing)가 와야 합니다. 전치사 뒤에 주어+동사 문장이 바로 올 수 없다는 점을 꼭 기억하세요!'
+            },
+            {
+                id: 'conjunction',
+                num: 7,
+                name: '접속사',
+                enName: 'Conjunction',
+                group: 'connector',
+                groupLabel: '🔗 이어주는 접착제',
+                colorTheme: {
+                    badge: 'bg-indigo-100 text-indigo-800',
+                    border: 'border-indigo-200 hover:border-indigo-400',
+                    header: 'bg-gradient-to-r from-indigo-600 to-blue-600',
+                    highlight: 'bg-indigo-100 text-indigo-900 px-1.5 py-0.5 rounded font-bold'
+                },
+                summary: '단어와 단어, 구와 구, 문장과 문장을 연결하는 다리',
+                shortExample: 'I stayed home <span class="bg-indigo-100 text-indigo-900 px-1.5 py-0.5 rounded font-bold">because</span> it rained.',
+                keywords: ['and', 'but', 'or', 'so', 'because', 'if', 'when'],
+                definition: '대등한 단어나 구를 이어주거나(and, but, or), 주절에 이유·시간·조건 등의 문장(절)을 연결해주는(because, when, if) 문법적 접착제입니다.',
+                examples: [
+                    { en: 'I like coffee <b>and</b> tea, <b>but</b> I don’t like milk.', ko: '나는 커피<b>와</b> 차를 좋아하지<b>만</b>, 우유는 좋아하지 않는다.' },
+                    { en: '<b>If</b> it rains tomorrow, we will stay inside.', ko: '<b>만약</b> 내일 비가 온다면, 우리는 실내에 머물 것이다.' }
+                ],
+                tip: '전치사 vs 접속사 구별법: 둘 다 "~때문에"라는 뜻이어도 because of 뒤에는 명사가 오고(전치사), because 뒤에는 주어+동사 문장이 옵니다(접속사).'
+            },
+            {
+                id: 'interjection',
+                num: 8,
+                name: '감탄사',
+                enName: 'Interjection',
+                group: 'independent',
+                groupLabel: '💬 독립적 표현',
+                colorTheme: {
+                    badge: 'bg-pink-100 text-pink-800',
+                    border: 'border-pink-200 hover:border-pink-400',
+                    header: 'bg-gradient-to-r from-pink-500 to-rose-500',
+                    highlight: 'bg-pink-100 text-pink-900 px-1.5 py-0.5 rounded font-bold'
+                },
+                summary: '놀람, 기쁨, 슬픔, 부름 등 화자의 감정을 즉각 표현',
+                shortExample: '<span class="bg-pink-100 text-pink-900 px-1.5 py-0.5 rounded font-bold">Wow!</span> That is an amazing idea.',
+                keywords: ['Oh!', 'Wow!', 'Oops!', 'Ouch!', 'Hey!', 'Bravo!'],
+                definition: '문장의 문법적인 구조와 상관없이 독립적으로 쓰여 기쁨, 놀람, 아픔, 탄식 등의 감정을 생생하게 드러내는 말입니다. 주로 문장 맨 앞에 쉼표(,)나 느낌표(!)와 함께 쓰입니다.',
+                examples: [
+                    { en: '<b>Oops!</b> I dropped my phone.', ko: '<b>앗!</b> 내 휴대폰을 떨어뜨렸어.' },
+                    { en: '<b>Oh</b>, I didn’t know that.', ko: '<b>오</b>, 나는 그걸 몰랐어.' }
+                ],
+                tip: '감탄사는 문장의 필수 성분(주어, 동사 등)이 아니므로 문장에서 빼더라도 문법적으로 완벽한 문장이 유지됩니다.'
+            }
+        ];
+
+        // 2. 실전 예문 분석기 데이터
+        const sentencesData = [
+            {
+                id: 1,
+                label: '예문 1 (종합)',
+                translation: '와, 매우 귀여운 강아지가 행복하기 때문에 공원에서 빠르게 달린다.',
+                words: [
+                    { text: 'Wow,', posId: 'interjection', explain: '놀람과 감탄을 나타내는 감탄사입니다.' },
+                    { text: 'a', posId: 'adjective', explain: '단수 명사 dog 앞에 붙는 부정관사(형용사적 역할)입니다.' },
+                    { text: 'very', posId: 'adverb', explain: '뒤에 오는 형용사 cute를 꾸며주는 정도 부사입니다.' },
+                    { text: 'cute', posId: 'adjective', explain: '뒤에 오는 명사 dog의 상태를 꾸며주는 형용사입니다.' },
+                    { text: 'dog', posId: 'noun', explain: '문장의 주어 역할을 하는 동물 이름(명사)입니다.' },
+                    { text: 'runs', posId: 'verb', explain: '주어(dog)의 동작을 나타내는 동사입니다.' },
+                    { text: 'fast', posId: 'adverb', explain: '동사 runs(달린다)를 꾸며주는 "빠르게"라는 뜻의 부사입니다.' },
+                    { text: 'in', posId: 'preposition', explain: '명사(the park) 앞에 놓여 장소를 나타내는 전치사입니다.' },
+                    { text: 'the', posId: 'adjective', explain: '특정한 공원을 가리키는 정관사(형용사적 역할)입니다.' },
+                    { text: 'park', posId: 'noun', explain: '전치사 in의 목적어 역할을 하는 장소 이름(명사)입니다.' },
+                    { text: 'because', posId: 'conjunction', explain: '앞 문장과 이유를 나타내는 뒷 문장을 이어주는 접속사입니다.' },
+                    { text: 'it', posId: 'pronoun', explain: '앞에 나온 a very cute dog를 대신 받는 대명사입니다.' },
+                    { text: 'is', posId: 'verb', explain: '주어 it의 상태를 연결해주는 be동사입니다.' },
+                    { text: 'happy.', posId: 'adjective', explain: '주어 it의 감정 상태를 설명해주는 형용사(보어)입니다.' }
+                ]
+            },
+            {
+                id: 2,
+                label: '예문 2 (일상)',
+                translation: '그녀는 어제 서점에서 흥미로운 책 한 권을 샀다.',
+                words: [
+                    { text: 'She', posId: 'pronoun', explain: '특정 여성을 대신 가리키는 인칭대명사(주어)입니다.' },
+                    { text: 'bought', posId: 'verb', explain: 'buy(사다)의 과거형으로 주어의 동작을 나타내는 동사입니다.' },
+                    { text: 'an', posId: 'adjective', explain: '모음으로 시작하는 명사구 앞의 관사(형용사적 기능)입니다.' },
+                    { text: 'interesting', posId: 'adjective', explain: '명사 book을 꾸며주는 "흥미로운"이라는 뜻의 형용사입니다.' },
+                    { text: 'book', posId: 'noun', explain: '동사 bought의 대상(목적어)이 되는 사물 명사입니다.' },
+                    { text: 'at', posId: 'preposition', explain: '장소 명사 앞에 붙어 위치를 나타내는 전치사입니다.' },
+                    { text: 'the', posId: 'adjective', explain: '명사 bookstore를 한정해주는 정관사입니다.' },
+                    { text: 'bookstore', posId: 'noun', explain: '전치사 at 뒤에 온 장소 명사입니다.' },
+                    { text: 'yesterday.', posId: 'adverb', explain: '동작이 일어난 시간을 알려주는 시간 부사입니다.' }
+                ]
+            },
+            {
+                id: 3,
+                label: '예문 3 (연결)',
+                translation: '오! 우리는 열심히 공부했고 시험에 쉽게 합격했다.',
+                words: [
+                    { text: 'Oh!', posId: 'interjection', explain: '기쁨과 안도를 나타내는 감탄사입니다.' },
+                    { text: 'We', posId: 'pronoun', explain: '화자를 포함한 여러 사람을 가리키는 대명사(주어)입니다.' },
+                    { text: 'studied', posId: 'verb', explain: '주어의 과거 동작을 나타내는 일반동사입니다.' },
+                    { text: 'hard', posId: 'adverb', explain: '동사 studied를 꾸며주는 "열심히"라는 뜻의 부사입니다.' },
+                    { text: 'and', posId: 'conjunction', explain: '두 개의 동사구(studied hard / passed the exam)를 대등하게 연결하는 접속사입니다.' },
+                    { text: 'passed', posId: 'verb', explain: '두 번째 동작을 나타내는 동사입니다.' },
+                    { text: 'the', posId: 'adjective', explain: '명사 exam을 꾸며주는 정관사입니다.' },
+                    { text: 'exam', posId: 'noun', explain: '동사 passed의 목적어 역할을 하는 명사입니다.' },
+                    { text: 'easily.', posId: 'adverb', explain: '동사 passed를 꾸며주는 "쉽게"라는 뜻의 부사입니다.' }
+                ]
+            }
+        ];
+
+        // 3. 미니 퀴즈 데이터 (5문제)
+        const quizData = [
+            {
+                question: '다음 문장에서 밑줄 친 단어의 품사는 무엇일까요?',
+                sentence: 'She runs <span class="underline decoration-indigo-500 decoration-2 underline-offset-4 text-indigo-700 font-bold">fast</span> every morning.',
+                options: ['형용사 (Adjective)', '부사 (Adverb)', '명사 (Noun)', '전치사 (Preposition)'],
+                answer: 1,
+                explanation: '여기서 fast는 동사 runs(달린다)를 꾸며주어 "빨리"라는 의미를 더하므로 부사입니다. (참고: "a fast car"에서는 명사를 꾸미는 형용사로 쓰입니다.)'
+            },
+            {
+                question: '다음 중 명사 앞에 위치하여 시간, 장소, 방향 등의 관계를 나타내는 품사는?',
+                sentence: 'The keys are <span class="underline decoration-indigo-500 decoration-2 underline-offset-4 text-indigo-700 font-bold">on</span> the table.',
+                options: ['접속사 (Conjunction)', '감탄사 (Interjection)', '전치사 (Preposition)', '대명사 (Pronoun)'],
+                answer: 2,
+                explanation: 'on은 명사(the table) 앞에 놓여 위치를 나타내는 전치사입니다.'
+            },
+            {
+                question: '다음 문장에서 밑줄 친 단어의 품사로 알맞은 것은?',
+                sentence: 'I stayed at home <span class="underline decoration-indigo-500 decoration-2 underline-offset-4 text-indigo-700 font-bold">because</span> it was cold.',
+                options: ['전치사 (Preposition)', '부사 (Adverb)', '형용사 (Adjective)', '접속사 (Conjunction)'],
+                answer: 3,
+                explanation: 'because는 앞 문장(I stayed at home)과 이유를 나타내는 뒷 문장(it was cold)을 연결해주는 접속사입니다.'
+            },
+            {
+                question: '다음 문장에서 "형용사" 역할을 하는 단어는 무엇일까요?',
+                sentence: 'A <span class="font-bold text-slate-900">smart</span> student always asks good questions.',
+                options: ['student', 'smart', 'always', 'asks'],
+                answer: 1,
+                explanation: 'smart(똑똑한)는 뒤에 오는 명사 student(학생)를 꾸며주는 형용사입니다. (always는 부사, asks는 동사, student는 명사입니다.)'
+            },
+            {
+                question: '문장의 뼈대(주어, 목적어, 보어, 서술어)를 이루는 품사들로만 묶인 것은?',
+                sentence: 'Tom loves her.',
+                options: ['명사, 대명사, 동사', '형용사, 부사, 감탄사', '전치사, 접속사, 동사', '명사, 형용사, 전치사'],
+                answer: 0,
+                explanation: '문장의 핵심 골격은 주어/목적어/보어가 되는 명사·대명사와, 서술어가 되는 동사로 이루어집니다.'
+            }
+        ];
+
+        // 상태 변수
+        let currentFilter = 'all';
+        let currentSentenceIdx = 0;
+        let currentQuizIdx = 0;
+        let quizScore = 0;
+        let quizAnswered = false;
+
+        // 품사 ID로 객체 찾기 헬퍼
+        function getPosById(id) {
+            return posData.find(p => p.id === id);
+        }
+
+        // 8품사 카드 렌더링
+        function renderCards() {
+            const grid = document.getElementById('pos-grid');
+            const filtered = currentFilter === 'all' 
+                ? posData 
+                : posData.filter(item => item.group === currentFilter);
+
+            grid.innerHTML = filtered.map(item => `
+                <div onclick="openDetailModal('${item.id}')" 
+                     class="card-hover cursor-pointer bg-white rounded-2xl p-5 border-2 ${item.colorTheme.border} shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold ${item.colorTheme.badge}">
+                                ${item.num}. ${item.name}
+                            </span>
+                            <span class="text-xs font-en font-bold text-slate-400">
+                                ${item.enName}
+                            </span>
+                        </div>
+                        
+                        <p class="text-sm font-bold text-slate-800 leading-snug mb-3">
+                            ${item.summary}
+                        </p>
+
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs font-en text-slate-600 mb-4 leading-relaxed">
+                            ${item.shortExample}
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex flex-wrap gap-1 mb-3">
+                            ${item.keywords.slice(0, 4).map(kw => `
+                                <span class="px-2 py-0.5 bg-slate-100 text-slate-600 rounded text-[11px] font-en font-medium">
+                                    ${kw}
+                                </span>
+                            `).join('')}
+                        </div>
+                        <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-indigo-600">
+                            <span>상세 학습 & 팁</span>
+                            <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 그룹 필터링 처리
+        function filterCards(group) {
+            currentFilter = group;
+            
+            // 버튼 스타일 업데이트
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                if (btn.dataset.group === group) {
+                    btn.className = 'filter-btn active px-4 py-2 rounded-xl text-sm font-bold bg-slate-800 text-white shadow-sm transition-all';
+                } else {
+                    btn.className = 'filter-btn px-4 py-2 rounded-xl text-sm font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 transition-all';
+                }
+            });
+
+            renderCards();
+        }
+
+        // 상세 모달 열기
+        function openDetailModal(posId) {
+            const item = getPosById(posId);
+            if (!item) return;
+
+            document.getElementById('modal-header-bg').className = `p-6 text-white rounded-t-3xl flex items-start justify-between ${item.colorTheme.header}`;
+            document.getElementById('modal-group-badge').textContent = item.groupLabel;
+            document.getElementById('modal-title').textContent = `${item.num}. ${item.name}`;
+            document.getElementById('modal-en-title').textContent = item.enName;
+            document.getElementById('modal-definition').textContent = item.definition;
+            document.getElementById('modal-tip').textContent = item.tip;
+
+            document.getElementById('modal-examples').innerHTML = item.examples.map(ex => `
+                <li class="pb-2 last:pb-0 border-b last:border-b-0 border-slate-200/60">
+                    <div class="font-en text-slate-800 font-medium">${ex.en}</div>
+                    <div class="text-slate-500 text-xs mt-0.5">${ex.ko}</div>
+                </li>
+            `).join('');
+
+            document.getElementById('modal-keywords').innerHTML = item.keywords.map(kw => `
+                <span class="px-3 py-1 rounded-lg text-xs font-en font-bold ${item.colorTheme.badge}">
+                    ${kw}
+                </span>
+            `).join('');
+
+            const modal = document.getElementById('detail-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        // 상세 모달 닫기
+        function closeDetailModal(event) {
+            if (event && event.target !== event.currentTarget) return;
+            const modal = document.getElementById('detail-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // 실전 예문 분석기 렌더링
+        function renderSentenceAnalyzer() {
+            // 예문 선택 탭 렌더링
+            const selector = document.getElementById('sentence-selector');
+            selector.innerHTML = sentencesData.map((s, idx) => `
+                <button onclick="selectSentence(${idx})" 
+                        class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all ${idx === currentSentenceIdx ? 'bg-indigo-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
+                    ${s.label}
+                </button>
+            `).join('');
+
+            // 단어 칩 렌더링
+            const currentSentence = sentencesData[currentSentenceIdx];
+            const wordsContainer = document.getElementById('sentence-words');
+            wordsContainer.innerHTML = currentSentence.words.map((w, idx) => {
+                const pos = getPosById(w.posId);
+                return `
+                    <button onclick="inspectWord(${idx})" onmouseenter="inspectWord(${idx})"
+                            id="word-chip-${idx}"
+                            class="word-chip px-3.5 py-2 rounded-xl font-en text-base sm:text-xl font-bold border-2 border-transparent shadow-sm ${pos.colorTheme.badge} hover:shadow-md focus:outline-none">
+                        ${w.text}
+                    </button>
+                `;
+            }).join('');
+
+            document.getElementById('sentence-translation').textContent = `"${currentSentence.translation}"`;
+            
+            // 첫 번째 단어 자동 선택 상태로 표시
+            inspectWord(0);
+        }
+
+        function selectSentence(idx) {
+            currentSentenceIdx = idx;
+            renderSentenceAnalyzer();
+        }
+
+        function inspectWord(wordIdx) {
+            const currentSentence = sentencesData[currentSentenceIdx];
+            const wordObj = currentSentence.words[wordIdx];
+            const pos = getPosById(wordObj.posId);
+
+            // 활성 칩 스타일 강조
+            document.querySelectorAll('.word-chip').forEach((chip, idx) => {
+                if (idx === wordIdx) {
+                    chip.classList.add('ring-2', 'ring-slate-800', 'scale-105');
+                } else {
+                    chip.classList.remove('ring-2', 'ring-slate-800', 'scale-105');
+                }
+            });
+
+            // 인스펙터 업데이트
+            const badge = document.getElementById('inspector-badge');
+            badge.className = `px-3.5 py-2 rounded-xl font-bold text-sm shadow-sm shrink-0 ${pos.colorTheme.badge}`;
+            badge.textContent = `${pos.name} (${pos.enName})`;
+
+            document.getElementById('inspector-word').textContent = wordObj.text.replace(/[.,!]/g, '');
+            document.getElementById('inspector-desc').textContent = wordObj.explain;
+
+            const detailBtn = document.getElementById('inspector-detail-btn');
+            detailBtn.classList.remove('hidden');
+            detailBtn.onclick = () => openDetailModal(pos.id);
+        }
+
+        // 미니 퀴즈 기능
+        function openQuizModal() {
+            resetQuiz();
+            const modal = document.getElementById('quiz-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeQuizModal(event) {
+            if (event && event.target !== event.currentTarget) return;
+            const modal = document.getElementById('quiz-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function resetQuiz() {
+            currentQuizIdx = 0;
+            quizScore = 0;
+            quizAnswered = false;
+            document.getElementById('quiz-body').classList.remove('hidden');
+            document.getElementById('quiz-result').classList.add('hidden');
+            renderQuizQuestion();
+        }
+
+        function renderQuizQuestion() {
+            quizAnswered = false;
+            const q = quizData[currentQuizIdx];
+            
+            document.getElementById('quiz-progress-text').textContent = `문제 ${currentQuizIdx + 1} / ${quizData.length}`;
+            document.getElementById('quiz-score-text').textContent = `현재 점수: ${quizScore * 20}점`;
+            document.getElementById('quiz-progress-bar').style.width = `${((currentQuizIdx + 1) / quizData.length) * 100}%`;
+
+            document.getElementById('quiz-question').textContent = `Q${currentQuizIdx + 1}. ${q.question}`;
+            document.getElementById('quiz-sentence-box').innerHTML = q.sentence;
+
+            const optionsContainer = document.getElementById('quiz-options');
+            optionsContainer.innerHTML = q.options.map((opt, idx) => `
+                <button onclick="checkQuizAnswer(${idx})" id="quiz-opt-${idx}"
+                        class="p-3.5 rounded-xl border-2 border-slate-200 text-left text-xs sm:text-sm font-bold text-slate-700 hover:border-indigo-400 hover:bg-indigo-50/50 transition-all">
+                    ${idx + 1}. ${opt}
+                </button>
+            `).join('');
+
+            document.getElementById('quiz-feedback').classList.add('hidden');
+            document.getElementById('quiz-next-btn').classList.add('hidden');
+        }
+
+        function checkQuizAnswer(selectedIdx) {
+            if (quizAnswered) return;
+            quizAnswered = true;
+
+            const q = quizData[currentQuizIdx];
+            const isCorrect = selectedIdx === q.answer;
+            if (isCorrect) quizScore++;
+
+            document.getElementById('quiz-score-text').textContent = `현재 점수: ${quizScore * 20}점`;
+
+            // 선택지 스타일 표시
+            q.options.forEach((_, idx) => {
+                const btn = document.getElementById(`quiz-opt-${idx}`);
+                btn.disabled = true;
+                if (idx === q.answer) {
+                    btn.className = 'p-3.5 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-left text-xs sm:text-sm font-bold text-emerald-900';
+                } else if (idx === selectedIdx && !isCorrect) {
+                    btn.className = 'p-3.5 rounded-xl border-2 border-rose-500 bg-rose-50 text-left text-xs sm:text-sm font-bold text-rose-900';
+                } else {
+                    btn.className = 'p-3.5 rounded-xl border-2 border-slate-100 bg-slate-50 text-left text-xs sm:text-sm font-medium text-slate-400';
+                }
+            });
+
+            // 피드백 박스 표시
+            const fbBox = document.getElementById('quiz-feedback');
+            const fbTitle = document.getElementById('quiz-feedback-title');
+            const fbDesc = document.getElementById('quiz-feedback-desc');
+
+            fbBox.classList.remove('hidden');
+            if (isCorrect) {
+                fbBox.className = 'rounded-2xl p-4 text-sm mb-5 bg-emerald-50 border border-emerald-200 text-emerald-900';
+                fbTitle.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-600 mr-1.5"></i>정답입니다!';
+            } else {
+                fbBox.className = 'rounded-2xl p-4 text-sm mb-5 bg-rose-50 border border-rose-200 text-rose-900';
+                fbTitle.innerHTML = '<i class="fa-solid fa-circle-xmark text-rose-600 mr-1.5"></i>아쉽네요! 오답입니다.';
+            }
+            fbDesc.textContent = q.explanation;
+
+            const nextBtn = document.getElementById('quiz-next-btn');
+            nextBtn.classList.remove('hidden');
+            nextBtn.innerHTML = currentQuizIdx === quizData.length - 1 
+                ? '결과 확인하기 <i class="fa-solid fa-flag-checkered ml-1"></i>' 
+                : '다음 문제 <i class="fa-solid fa-arrow-right ml-1"></i>';
+        }
+
+        function nextQuizQuestion() {
+            if (currentQuizIdx < quizData.length - 1) {
+                currentQuizIdx++;
+                renderQuizQuestion();
+            } else {
+                showQuizResult();
+            }
+        }
+
+        function showQuizResult() {
+            document.getElementById('quiz-body').classList.add('hidden');
+            document.getElementById('quiz-result').classList.remove('hidden');
+            
+            document.getElementById('quiz-final-score').textContent = `${quizData.length}문제 중 ${quizScore}문제 정답! (${quizScore * 20}점)`;
+            
+            let msg = '';
+            if (quizScore === 5) msg = '완벽합니다! 영어 8품사의 개념을 정확히 마스터하셨네요.';
+            else if (quizScore >= 3) msg = '훌륭해요! 헷갈렸던 부분만 한 번 더 복습하면 완벽해질 거예요.';
+            else msg = '좋은 시작이에요! 위의 8품사 카드와 실전 예문 분석기를 다시 한번 살펴보세요.';
+            
+            document.getElementById('quiz-final-msg').textContent = msg;
+        }
+
+        // ESC 키로 모달 닫기 지원
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeDetailModal();
+                closeQuizModal();
+            }
+        });
+
+        // 초기 실행
+        window.onload = function() {
+            renderCards();
+            renderSentenceAnalyzer();
+        };
+    </script>
+</body>
+</html>
